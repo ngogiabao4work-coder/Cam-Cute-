@@ -1,0 +1,11 @@
+/build-log.txt
+/update-log.txt
+/src/*.exe
+/src/Cam.ico
+/src/LocalUsage.cs
+/src/test-result.txt
+/src/preview-*.png
+*.db
+*.db-*
+cam-settings.json
+alerts.json
