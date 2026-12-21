@@ -33,6 +33,7 @@ internal static class WatchUi {
         Console.OutputEncoding=new UTF8Encoding(false);
         Store.DataDir=Path.Combine(Path.GetTempPath(),"CamWatchUI-"+Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Store.DataDir);
+        Environment.SetEnvironmentVariable("CODEX_HOME",Store.DataDir);
         Usage.Override=delegate{throw new FileNotFoundException();};
         Desk.Override=()=>new System.Collections.Generic.List<Surface>();
         var app=new Application{ShutdownMode=ShutdownMode.OnExplicitShutdown};
@@ -171,11 +172,11 @@ public sealed partial class Cam {
         var item=sub.Items.OfType<MenuItem>().Single(x=>x.Header.ToString()==action);
         item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
     }
-    sealed class PointerInterruption : Exception {}
+    sealed class ObstructedFixture : Exception {}
     void Until(int count){
         Pump(()=>watcher.Phase!=WatchPhase.Running || (watcher.Samples>=count && !watcher.Busy));
         if(watcher.Phase!=WatchPhase.Paused)return;
-        if(watcher.Status.Contains("Đưa con trỏ"))throw new PointerInterruption();
+        if(watcher.Status.Contains("Đưa con trỏ") || watcher.Status.Contains("Vùng bị che"))throw new ObstructedFixture();
         throw new Exception(watcher.Status);
     }
     internal void RunMenuChecks(WatchSource source){
@@ -190,13 +191,13 @@ public sealed partial class Cam {
                 try{
                     CheckCondition(source,pair);
                     break;
-                }catch(PointerInterruption){
+                }catch(ObstructedFixture){
                     StopWatch();
                     if(attempt>=3)throw;
-                    Console.WriteLine("Retry after pointer pause "+pair);
+                    Console.WriteLine("Retry after obstructed fixture "+pair);
                     Pump(()=>{
                         System.Drawing.Point cursor;
-                        return WatchSource.GetPhysicalCursorPos(out cursor) && !source.Area.Contains(cursor);
+                        return WatchSource.GetPhysicalCursorPos(out cursor) && !source.Area.Contains(cursor) && source.Check()=="";
                     });
                 }
             }

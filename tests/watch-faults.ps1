@@ -3,7 +3,7 @@ Set-Location (Split-Path -Parent $PSScriptRoot)
 New-Item -ItemType Directory -Force -Path watch-evidence | Out-Null
 $fx="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
 $refs=@("/r:$fx\WPF\WindowsBase.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\PresentationFramework.dll",'/r:System.IO.Compression.dll','/r:System.Xml.Linq.dll','/r:System.Xaml.dll','/r:System.Web.Extensions.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll')
-$files=Get-ChildItem src -Filter '*.cs' | Where-Object Name -notin @('LocalUsage.cs','Reader.cs','MapHost.cs','OfficeProbe.cs') | ForEach-Object FullName
+$files=Get-ChildItem src -Filter '*.cs' | Where-Object Name -notin @('LocalUsage.cs','Reader.cs','CodexHook.cs','MapHost.cs','OfficeProbe.cs') | ForEach-Object FullName
 $folder=Join-Path ([IO.Path]::GetTempPath()) ('WatchFaults-'+[Guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $folder | Out-Null
 try {

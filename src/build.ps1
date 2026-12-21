@@ -17,6 +17,9 @@ if(!$codex -and (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue)){
 }
 (Get-Content "$PSScriptRoot/Usage.cs" -Raw -Encoding utf8).Replace('__CODEX_EXE__',$cli) | Set-Content "$PSScriptRoot/LocalUsage.cs" -Encoding utf8
 
+& "$framework/csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /out:CamCodexHook.exe /r:System.Runtime.Serialization.dll CodexHook.cs CodexSignal.cs
+if($LASTEXITCODE -ne 0){throw 'Build CamCodexHook.exe failed'}
+
 # Build the isolated OCR helper when its local dependencies are available.
 $lib=Join-Path $PSScriptRoot 'lib'
 if(Test-Path -LiteralPath "$lib\Tesseract.dll"){
@@ -43,7 +46,7 @@ $dest.Dispose(); $ms.Dispose(); $icon.Dispose()
 
 $refs=@("/r:$wpf/WindowsBase.dll","/r:$wpf/PresentationCore.dll","/r:$wpf/PresentationFramework.dll",'/r:System.Xaml.dll','/r:System.Web.Extensions.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll')
 
-& "$framework/csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /utf8output /codepage:65001 /out:Cam-Usage-v2.exe /resource:Cam.png,cam.png /win32icon:Cam.ico @refs LocalUsage.cs Settings.cs FocusClock.cs CamFocus.cs Pointer.cs Desk.cs Life.cs CamLines.cs CamComedy.cs MemoryStore.cs ActivityRecorder.cs MemoryQuery.cs MemoryWindow.cs MemoryActions.cs MemoryChecks.cs WatchChecks.cs WatchRules.cs WatchPixels.cs WatchSource.cs WatchSession.cs WatchPicker.cs WatchDialog.cs CamWatch.cs Cam.cs
+& "$framework/csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /utf8output /codepage:65001 /out:Cam-Usage-v2.exe /resource:Cam.png,cam.png /win32icon:Cam.ico @refs LocalUsage.cs Settings.cs FocusClock.cs CamFocus.cs Pointer.cs Desk.cs Life.cs CamLines.cs CamComedy.cs MemoryStore.cs ActivityRecorder.cs MemoryQuery.cs MemoryWindow.cs MemoryActions.cs MemoryChecks.cs WatchChecks.cs WatchRules.cs WatchPixels.cs WatchSource.cs WatchSession.cs WatchPicker.cs WatchDialog.cs CamWatch.cs CodexSignal.cs CodexRegistration.cs CodexTurns.cs CamCodex.cs CodexChecks.cs Cam.cs
 if($LASTEXITCODE -ne 0){throw 'Build Cam-Usage-v2.exe failed'}
 
 Write-Host 'OK: Cam-Usage-v2.exe (Cam + Codex)'
