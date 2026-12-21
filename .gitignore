@@ -9,3 +9,6 @@
 *.db-*
 cam-settings.json
 alerts.json
+/src/lib/CamReader.exe
+/src/watch-checks.txt
+/watch-evidence/

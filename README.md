@@ -10,6 +10,10 @@ Bé Cam là thú cưng trên desktop Windows. Rê chuột lên Cam khoảng hai 
 2. Chạy `build-and-check.cmd` để biên dịch và kiểm tra ngoại tuyến. Kết quả nằm ở `build-log.txt` và `src\test-result.txt`.
 3. Mở `src\Cam-Usage-v2.exe`. Kéo để di chuyển bé. Chuột phải để chọn kích cỡ, trò chơi hoặc thoát.
 
+## Canh màn hình
+
+Chuột phải Cam → **Canh màn hình → Chọn vùng…** để canh hình đổi, vùng yên sau khi có hoạt động, chữ xuất hiện hoặc biến mất, màu đích hay số qua ngưỡng. Mỗi phiên chỉ báo một lần. Giữ vùng nhìn thấy khi làm việc bên cạnh. Mặc định tắt, OCR Việt và Anh chạy cục bộ. [Cách canh Codex và tải xuống](CANH-MAN-HINH.md)
+
 ## Chơi cùng Cam
 
 - **Bé Cam chơi → Tự đi chơi** cho phép bé đi dạo và tự diễn khi người dùng đang ở máy. Sau màn đầu, Cam đợi khoảng 3–6 phút và chọn lúc rảnh để diễn tiếp. Bé xáo lại sau mỗi vòng 20 tiểu phẩm.

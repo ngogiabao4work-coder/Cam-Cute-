@@ -158,7 +158,8 @@ sealed class Alerts {
 sealed class CamSettings {
     public bool Roam=true, Remaining=true, Topmost=true, Gravity=true, Windows=true, Chase=true, Nap=true, Climb=true, Talk=true;
     public int Threshold=10, SizePct=50;
-    public bool Finder=false;
+    public bool Finder=false,SettingsInvalid;
+    public string WatchKey="";
     public MemoryOptions Memory=new MemoryOptions();
     public static CamSettings Load(){
         var s=new CamSettings();
@@ -166,6 +167,8 @@ sealed class CamSettings {
             var m=Store.ReadJson(Store.SettingsFile);
             if(m==null)return s;
             s.Memory=MemoryOptions.Load(m);
+            string key=Store.Val(m,"watchHotkey") as string;
+            if(key!=null && key.Length==1 && "SWJKUY".Contains(key))s.WatchKey=key;
             object v;
             if(m.TryGetValue("roam",out v)&&v is bool)s.Roam=(bool)v;
             if(m.TryGetValue("remaining",out v)&&v is bool)s.Remaining=(bool)v;
@@ -179,18 +182,23 @@ sealed class CamSettings {
             if(m.TryGetValue("finder",out v) && v is bool)s.Finder=(bool)v;
             if(m.TryGetValue("size",out v)){int z;if(int.TryParse(Convert.ToString(v,CultureInfo.InvariantCulture),out z))s.SizePct=Math.Max(30,Math.Min(120,z));}
             if(m.TryGetValue("threshold",out v)){int t;if(int.TryParse(Convert.ToString(v,CultureInfo.InvariantCulture),out t))s.Threshold=Math.Max(0,Math.Min(50,t));}
-        }catch(Exception){}
+        }catch(Exception){s.SettingsInvalid=true;}
         return s;
     }
     public void Save(){
         try{SaveChecked();}catch(Exception){}
     }
+    readonly object writer=new object();
     public void SaveChecked(){
-            var m=new Map();m["roam"]=Roam;m["remaining"]=Remaining;m["topmost"]=Topmost;m["threshold"]=Threshold;
+        lock(writer){
+            var m=Store.ReadJson(Store.SettingsFile)??new Map();
+            if(WatchKey!="")m["watchHotkey"]=WatchKey;else m.Remove("watchHotkey");
+            m["roam"]=Roam;m["remaining"]=Remaining;m["topmost"]=Topmost;m["threshold"]=Threshold;
             m["gravity"]=Gravity;m["windows"]=Windows;m["chase"]=Chase;m["nap"]=Nap;m["climb"]=Climb;m["talk"]=Talk;m["size"]=SizePct;
             m["finder"]=Finder;
             Memory.Write(m);
             Store.WriteAtomic(Store.SettingsFile,Store.Json(m));
+        }
     }
 }
 }

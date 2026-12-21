@@ -209,7 +209,7 @@ public sealed partial class Cam : Window {
         ContextMenuOpening+=(o,e)=>BuildMenu();
         ContextMenu.Opened+=(o,e)=>{menuOpen=true;Interrupt();};
         ContextMenu.Closed+=(o,e)=>{menuOpen=false;lastInteraction=DateTime.UtcNow;};
-        BuildMenu();
+        InitWatch();BuildMenu();
         PreviewMouseLeftButtonDown+=OnPress;
         PreviewMouseLeftButtonUp+=OnRelease;
         PreviewMouseMove+=OnMove;
@@ -236,7 +236,7 @@ public sealed partial class Cam : Window {
         };
         updateDebounce.Interval=TimeSpan.FromSeconds(4);
         updateDebounce.Tick+=(o,e)=>{updateDebounce.Stop();CheckForUpdate(false);};
-        Closed+=(o,e)=>{closed=true;CloseMemory();poll.Stop();anim.Stop();motion.Stop();rest.Stop();senses.Stop();updateDebounce.Stop();scriptTimer.Stop();bubbleTimer.Stop();CloseToys();
+        Closed+=(o,e)=>{closed=true;EndWatch();CloseMemory();poll.Stop();anim.Stop();motion.Stop();rest.Stop();senses.Stop();updateDebounce.Stop();scriptTimer.Stop();bubbleTimer.Stop();CloseToys();
             if(sourceWatcher!=null)sourceWatcher.Dispose();
             focusTimer.Stop();HideRing();
             if(notifier!=null){notifier.Visible=false;notifier.Dispose();}};
@@ -415,6 +415,7 @@ public sealed partial class Cam : Window {
     }
     void BuildMenu(){
         ContextMenu.Items.Clear();
+        AddWatchMenu();
         AddFocusMenu();
         AddMemoryMenu();
         MenuLine(ContextMenu,"Cập nhật ngay",()=>{lastTry=DateTime.MinValue;Refresh();});
@@ -435,7 +436,7 @@ public sealed partial class Cam : Window {
         Toggle(play,"Đi trên cửa sổ",settings.Windows,v=>{settings.Windows=v;surfacesAt=-1;if(!v && standOn!=IntPtr.Zero)Fall(0,0);});
         Toggle(play,"Đuổi theo chuột",settings.Chase,v=>{settings.Chase=v;});
         Toggle(play,"Leo mép màn hình",settings.Climb,v=>{settings.Climb=v;if(!v && move==Move.Climb)LetGo();});
-        Toggle(play,"Nói chuyện (bong bóng lời)",settings.Talk,v=>{settings.Talk=v;if(!v)HideBubble();});
+        Toggle(play,"Nói chuyện (bong bóng lời)",settings.Talk,v=>{settings.Talk=v;if(!v){pendingWatch=null;HideBubble();}});
         Toggle(play,"Ngủ gật khi em vắng",settings.Nap,v=>{settings.Nap=v;if(!v && move==Move.Sleep)WakeUp();});
         ContextMenu.Items.Add(play);
         var tricks=new MenuItem{Header="Làm trò"};
@@ -1171,7 +1172,15 @@ public sealed partial class Cam : Window {
             if(check){
                 string data=Path.Combine(Path.GetTempPath(),"CamUsageCheck-"+Guid.NewGuid().ToString("N").Substring(0,8));
                 Store.DataDir=data;
-                try{var preview=new Cam();return preview.Check(dir,args[0]=="--check-live");}
+                try{
+                    var preview=new Cam();
+                    int result=preview.Check(dir,args[0]=="--check-live");
+                    if(result!=0)return result;
+                    app.ShutdownMode=ShutdownMode.OnExplicitShutdown;
+                    SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
+                    WatchChecks.Run(dir);
+                    return 0;
+                }
                 finally{try{Directory.Delete(data,true);}catch{}}
             }
             bool created;

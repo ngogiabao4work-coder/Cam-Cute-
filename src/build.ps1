@@ -17,6 +17,13 @@ if(!$codex -and (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue)){
 }
 (Get-Content "$PSScriptRoot/Usage.cs" -Raw -Encoding utf8).Replace('__CODEX_EXE__',$cli) | Set-Content "$PSScriptRoot/LocalUsage.cs" -Encoding utf8
 
+# Build the isolated OCR helper when its local dependencies are available.
+$lib=Join-Path $PSScriptRoot 'lib'
+if(Test-Path -LiteralPath "$lib\Tesseract.dll"){
+    & "$framework/csc.exe" /nologo /target:exe /platform:x64 /optimize+ /utf8output /codepage:65001 "/out:$lib\CamReader.exe" "/r:$lib\Tesseract.dll" Reader.cs
+    if($LASTEXITCODE -ne 0){throw 'Build CamReader.exe failed'}
+}
+
 # Icon from the sprite (row 0, first frame), 128 px PNG-in-ICO.
 Add-Type -AssemblyName System.Drawing
 $src=[Drawing.Bitmap]::FromFile((Resolve-Path Cam.png))
@@ -36,7 +43,7 @@ $dest.Dispose(); $ms.Dispose(); $icon.Dispose()
 
 $refs=@("/r:$wpf/WindowsBase.dll","/r:$wpf/PresentationCore.dll","/r:$wpf/PresentationFramework.dll",'/r:System.Xaml.dll','/r:System.Web.Extensions.dll','/r:System.Drawing.dll','/r:System.Windows.Forms.dll')
 
-& "$framework/csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /utf8output /codepage:65001 /out:Cam-Usage-v2.exe /resource:Cam.png,cam.png /win32icon:Cam.ico @refs LocalUsage.cs Settings.cs FocusClock.cs CamFocus.cs Pointer.cs Desk.cs Life.cs CamLines.cs CamComedy.cs MemoryStore.cs ActivityRecorder.cs MemoryQuery.cs MemoryWindow.cs MemoryActions.cs MemoryChecks.cs Cam.cs
+& "$framework/csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /utf8output /codepage:65001 /out:Cam-Usage-v2.exe /resource:Cam.png,cam.png /win32icon:Cam.ico @refs LocalUsage.cs Settings.cs FocusClock.cs CamFocus.cs Pointer.cs Desk.cs Life.cs CamLines.cs CamComedy.cs MemoryStore.cs ActivityRecorder.cs MemoryQuery.cs MemoryWindow.cs MemoryActions.cs MemoryChecks.cs WatchChecks.cs WatchRules.cs WatchPixels.cs WatchSource.cs WatchSession.cs WatchPicker.cs WatchDialog.cs CamWatch.cs Cam.cs
 if($LASTEXITCODE -ne 0){throw 'Build Cam-Usage-v2.exe failed'}
 
 Write-Host 'OK: Cam-Usage-v2.exe (Cam + Codex)'
