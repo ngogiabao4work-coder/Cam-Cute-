@@ -1,8 +1,21 @@
-# Cam-Cute-
+# Bé Cam · Thú cưng trên desktop Windows
 
 Bé Cam là thú cưng trên desktop Windows. Rê chuột lên Cam khoảng hai giây để bé cổ vũ. Muốn xem một tiểu phẩm ngay, nhấn chuột phải → **Làm trò → Tấu hài đi Cam!**
 
 ![Cam tập làm mặt lạnh](docs/preview-comedy.png) ![Cam xin làm trợ lý](docs/preview-cat.png)
+
+## Chọn việc cho Cam
+
+Sau khi [mở Cam trên Windows](#chạy-trên-windows-x64), nhấn chuột phải vào Cam để thử các thao tác sau.
+
+| Khi bạn muốn… | Chọn trong menu | Kết quả |
+| --- | --- | --- |
+| Nghỉ mắt một chút | **Làm trò → Tấu hài đi Cam!** | Cam diễn một tiểu phẩm ngay trên desktop. |
+| Tập trung làm việc | **Hẹn giờ tập trung** | Chọn phiên 15, 25 hoặc 50 phút. |
+| Biết khi tải tệp xong | **Canh màn hình → Chọn vùng…** | Chọn vùng trạng thái và đặt điều kiện khi chữ hoàn tất xuất hiện. Cam báo một lần khi điều kiện khớp. |
+| Biết khi Codex cần bạn | **Canh Codex chạy nền → Bật và kết nối Codex…** | Cam nhận sự kiện từ Codex sau khi kết nối. |
+
+**Thử canh một lượt tải** bằng cách chọn phần có dòng trạng thái, nhập đúng chữ sẽ hiện khi tải xong và giữ vùng đó nhìn thấy được. Nếu bạn thu nhỏ cửa sổ, Cam sẽ mất dấu dòng chữ cần theo dõi.
 
 ## Chạy trên Windows x64
 
